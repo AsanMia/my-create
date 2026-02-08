@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import TodoItem from '../components/TodoItem'; // Import the new component
+import TodoItem from '../components/TodoItem';
 
 function Todos() {
   const [todos, setTodos] = useState([]);
@@ -15,7 +15,7 @@ function Todos() {
         return response.json();
       })
       .then((data) => {
-        setTodos(data.slice(0, 20)); 
+        setTodos(data.slice(0, 10)); // Initial 10 ta dekhano hocche
         setLoading(false);
       })
       .catch((err) => {
@@ -25,26 +25,13 @@ function Todos() {
   }, []);
 
   const toggleTodo = (id) => {
-    const updatedTodos = todos.map((todo) => {
-      if (todo.id === id) {
-        return { ...todo, completed: !todo.completed };
-      }
-      return todo;
-    });
-    setTodos(updatedTodos);
+    setTodos(todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
   };
 
   const handleAddTodo = (e) => {
     e.preventDefault();
-    if (newTodoTitle.trim() === "") {
-      alert("Please enter a todo title!");
-      return;
-    }
-    const newTodo = {
-      id: Date.now(),
-      title: newTodoTitle,
-      completed: false
-    };
+    if (!newTodoTitle.trim()) return;
+    const newTodo = { id: Date.now(), title: newTodoTitle, completed: false };
     setTodos([newTodo, ...todos]);
     setNewTodoTitle("");
   };
@@ -53,63 +40,92 @@ function Todos() {
     todo.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  if (loading) return <div className="app-container"><p>Loading todos...</p></div>;
-  if (error) return <div className="app-container"><p style={{ color: 'var(--error)' }}>Error: {error}</p></div>;
+  const completedCount = todos.filter(t => t.completed).length;
+
+  if (loading) return <div style={{ color: '#fff', textAlign: 'center', marginTop: '5rem' }}>Loading Workspace...</div>;
 
   return (
-    <div className="todos-page">
-      <div className="page-header" style={{ marginBottom: '2rem' }}>
-        <h2>Task Master</h2>
-        <p className="subtitle" style={{ color: 'var(--text-secondary)' }}>Manage your daily productivity with ease.</p>
-      </div>
+    <div className="todos-container" style={{ maxWidth: '900px', margin: '0 auto', padding: '2rem' }}>
+      
+      {/* Header Section with Stats */}
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '3rem' }}>
+        <div style={{ textAlign: 'left' }}>
+          <h1 style={{ fontSize: '2.5rem', fontWeight: '800', color: '#f8fafc', margin: 0 }}>Task Master</h1>
+          <p style={{ color: '#94a3b8', marginTop: '0.5rem' }}>Stay focused, be productive.</p>
+        </div>
+        <div style={{ background: 'rgba(56, 189, 248, 0.1)', padding: '0.5rem 1.5rem', borderRadius: '12px', border: '1px solid rgba(56, 189, 248, 0.2)' }}>
+          <span style={{ color: '#38bdf8', fontWeight: 'bold' }}>{completedCount}</span>
+          <span style={{ color: '#94a3b8' }}> / {todos.length} Done</span>
+        </div>
+      </header>
 
-      <div className="todo-controls" style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) 300px', gap: '2rem', alignItems: 'start', marginBottom: '3rem' }}>
-        {/* Create Todo Card */}
-        <section className="glass-card">
-          <h3>Create New Task</h3>
-          <form onSubmit={handleAddTodo} style={{ marginTop: '1.5rem' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <input
-                type="text"
-                placeholder="What needs to be done?"
-                value={newTodoTitle}
-                onChange={(e) => setNewTodoTitle(e.target.value)}
-              />
-              <button type="submit" className="btn-primary">
-                Add Task
-              </button>
-            </div>
-          </form>
-        </section>
-
-        {/* Search Card */}
-        <section className="glass-card">
-          <h3>Filter Tasks</h3>
-          <div style={{ marginTop: '1.5rem' }}>
-            <input
-              type="text"
-              placeholder="Search by title..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              style={{ width: '100%' }}
-            />
-          </div>
-        </section>
-      </div>
-
-      <div className="todo-list" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        {/* --- USE THE NEW COMPONENT HERE --- */}
-        {filteredTodos.map((todo) => (
-          <TodoItem 
-            key={todo.id} 
-            todo={todo} 
-            toggleTodo={toggleTodo} 
+      {/* Control Panel (Search & Add) */}
+      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.5rem', marginBottom: '3rem' }}>
+        
+        {/* Add Todo Input */}
+        <form onSubmit={handleAddTodo} style={{ position: 'relative' }}>
+          <input
+            type="text"
+            placeholder="Add a new task..."
+            value={newTodoTitle}
+            onChange={(e) => setNewTodoTitle(e.target.value)}
+            style={{
+              width: '100%',
+              padding: '1.2rem 1.5rem',
+              borderRadius: '16px',
+              border: '1px solid rgba(255,255,255,0.1)',
+              background: 'rgba(30, 41, 59, 0.5)',
+              color: '#fff',
+              fontSize: '1rem',
+              outline: 'none',
+              boxSizing: 'border-box'
+            }}
           />
+          <button type="submit" style={{
+            position: 'absolute',
+            right: '10px',
+            top: '10px',
+            padding: '0.7rem 1.2rem',
+            background: '#38bdf8',
+            border: 'none',
+            borderRadius: '10px',
+            fontWeight: 'bold',
+            cursor: 'pointer'
+          }}>Add</button>
+        </form>
+
+        {/* Search Input */}
+        <input
+          type="text"
+          placeholder="Search tasks..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          style={{
+            padding: '1.2rem',
+            borderRadius: '16px',
+            border: '1px solid rgba(255,255,255,0.1)',
+            background: 'rgba(30, 41, 59, 0.5)',
+            color: '#fff',
+            outline: 'none'
+          }}
+        />
+      </div>
+
+      {/* Todo Items List */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        {filteredTodos.map((todo) => (
+          <div key={todo.id} style={{ 
+            transition: 'all 0.3s ease',
+            transform: todo.completed ? 'scale(0.98)' : 'scale(1)',
+            opacity: todo.completed ? 0.7 : 1
+          }}>
+            <TodoItem todo={todo} toggleTodo={toggleTodo} />
+          </div>
         ))}
 
         {filteredTodos.length === 0 && (
-          <div className="glass-card" style={{ textAlign: 'center', padding: '3rem' }}>
-            <p style={{ color: 'var(--text-secondary)' }}>No tasks found matching your search.</p>
+          <div style={{ textAlign: 'center', padding: '4rem', color: '#64748b', background: 'rgba(255,255,255,0.02)', borderRadius: '20px', border: '2px dashed rgba(255,255,255,0.05)' }}>
+            <p fontSize="1.2rem">No tasks found. Relax or add a new one!</p>
           </div>
         )}
       </div>
